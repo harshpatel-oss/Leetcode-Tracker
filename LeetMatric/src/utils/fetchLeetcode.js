@@ -1,6 +1,6 @@
-// src/utils/fetchLeetCode.js
-const PROXY_URL = 'http://localhost:5000/api/graphql'; // replace with Render URL if deployed
 
+//const PROXY_URL = 'http://localhost:5000/api/graphql'; // replace with Render URL if deployed
+const PROXY_URL = 'https://cors-anywhere-o6na.onrender.com/https://leetcode.com/graphql/';
 async function runQuery(query, variables = {}) {
   try {
     const res = await fetch(PROXY_URL, {
