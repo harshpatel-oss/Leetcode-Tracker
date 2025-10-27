@@ -73,23 +73,82 @@ export default function ContestChart({ history, multi = false, userLabels = [] }
     )
   }
 
-  const CustomTooltip = ({ active, payload }) => {
-    if (!active || !payload || !payload.length) return null
-    const item = payload[0].payload
-    const key = payload[0].dataKey
-    const title = key === 'user1' ? item.user1Title : key === 'user2' ? item.user2Title : item.fullTitle
-    const rating = key === 'user1' ? item.user1 : key === 'user2' ? item.user2 : item.rating
-    const date = key === 'user1' ? item.user1Date : key === 'user2' ? item.user2Date : item.date
-    const dateStr = date instanceof Date && !isNaN(date) ? date.toLocaleDateString() : 'N/A'
+    const CustomTooltip = ({ active, payload }) => {
+  if (!active || !payload || payload.length === 0) return null
 
-    return (
-      <div className="bg-white p-2 rounded shadow border min-w-[160px]">
-        <div className="font-medium text-sm">{title}</div>
-        <div className="text-xs text-slate-500">Rating: {rating}</div>
-        <div className="text-xs text-slate-400">{dateStr}</div>
-      </div>
-    )
-  }
+  // Extract all relevant keys dynamically (rating, user1, user2)
+  const tooltipItems = payload
+    .filter(p => p && p.dataKey && p.value != null)
+    .map(p => {
+      const item = p.payload
+      const key = p.dataKey
+
+      const title =
+        key === 'user1'
+          ? item.user1Title
+          : key === 'user2'
+          ? item.user2Title
+          : item.fullTitle
+
+      const rating =
+        key === 'user1'
+          ? item.user1
+          : key === 'user2'
+          ? item.user2
+          : item.rating
+
+      const date =
+        key === 'user1'
+          ? item.user1Date
+          : key === 'user2'
+          ? item.user2Date
+          : item.date
+
+      const dateStr =
+        date instanceof Date && !isNaN(date)
+          ? date.toLocaleDateString()
+          : 'N/A'
+
+      return {
+        name:
+          key === 'user1'
+            ? (userLabels[0] || 'User 1')
+            : key === 'user2'
+            ? (userLabels[1] || 'User 2')
+            : 'User',
+        title,
+        rating,
+        dateStr,
+        color:
+          key === 'user1'
+            ? '#4f46e5'
+            : key === 'user2'
+            ? '#f59e0b'
+            : '#4f46e5',
+      }
+    })
+
+  return (
+    <div className="bg-white p-2 rounded shadow border min-w-[160px]">
+      {tooltipItems.map((t, i) => (
+        <div key={i} className="mb-1">
+          <div className="flex items-center text-sm font-medium">
+            <div
+              className="h-2 w-2 rounded-full mr-2"
+              style={{ backgroundColor: t.color }}
+            ></div>
+            {t.name}
+          </div>
+          <div className="text-xs text-slate-500">{t.title}</div>
+          <div className="text-xs text-slate-600">Rating: {t.rating}</div>
+          <div className="text-xs text-slate-400">{t.dateStr}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+
 
   return (
     <div className="bg-white rounded-2xl shadow p-4 mt-4 w-full">
